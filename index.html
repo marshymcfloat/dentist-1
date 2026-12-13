@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="anhelm-site" content="%VITE_WEBSITE_HANDLE%" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Meet Morrowline Dental, a fictional independent practice in Ballard, Seattle. Explore treatments, sample fees, and the first-visit experience." />
+    <meta name="theme-color" content="#0a2443" />
+    <title>Morrowline Dental | Ballard, Seattle</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background-color: #f3f7fc;
+        color: #102a45;
+      }
+    </style>
+    <script>
+      ;(function () {
+        var RELOAD_FLAG = 'deploy-recovery-reloaded'
+        var STALE =
+          /Loading chunk|Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i
+
+        function recover() {
+          if (!sessionStorage.getItem(RELOAD_FLAG)) {
+            sessionStorage.setItem(RELOAD_FLAG, '1')
+            location.reload()
+          }
+        }
+
+        window.addEventListener('vite:preloadError', function (event) {
+          event.preventDefault()
+          recover()
+        })
+
+        window.addEventListener('unhandledrejection', function (event) {
+          var message = (event.reason && event.reason.message) || String(event.reason || '')
+          if (STALE.test(message)) recover()
+        })
+
+        window.addEventListener(
+          'error',
+          function (event) {
+            var el = event.target
+            if (!el || (el.tagName !== 'SCRIPT' && el.tagName !== 'LINK')) return
+            var src = el.src || el.href || ''
+            if (/\/assets\//.test(src)) recover()
+          },
+          true
+        )
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+---
+description: Answer questions and bugs in chat; do not document transient fixes in README or comments unless they are durable project knowledge.
+alwaysApply: true
+---
+
+# Questions and bug reports
+
+When the user asks a **question** or reports a **bug**:
+
+- **Respond in the chat** with the diagnosis, steps, and fix. That is the primary deliverable.
+- **Do not** add README sections, `.env.example` commentary, or long inline comments whose only purpose is to record that one-off answer or workaround for the current thread.
+- **README, `.env.example`, and code comments** are for **future maintainers**: stable setup, architecture, invariants, and non-obvious decisions—not a log of “why login failed today.”
+
+If durable documentation is genuinely warranted (e.g. a permanent env var, a proxy contract, or a required api-2 version), keep it **short** and **timeless**, and still summarize the point in chat first.

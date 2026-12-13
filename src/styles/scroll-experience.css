@@ -1,0 +1,204 @@
+/**
+ * Scroll experience
+ * Template source: anhelm/.cursor/styles/scroll-experience.css
+ * Copy updates from there into this repo — do not @import parent paths.
+ *
+ * Import in src/style.css:
+ *   @import "./styles/scroll-experience.css";
+
+html:not(.lenis) {
+  scroll-behavior: smooth;
+}
+
+/* Branded scrollbar (WebKit + Firefox) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-brand, #8b1a2b) 45%, var(--color-border, #e8e2d8))
+    var(--color-cream, #f7f3ed);
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--color-cream, #f7f3ed);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-brand, #8b1a2b) 50%, var(--color-border, #e8e2d8));
+  border-radius: 999px;
+  border: 2px solid var(--color-cream, #f7f3ed);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--color-brand, #8b1a2b);
+}
+
+/* Scroll-reveal — add .is-visible via useScrollReveal / IntersectionObserver */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(1.25rem);
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.scroll-reveal--fade {
+  transform: none;
+}
+
+.scroll-reveal--fade.is-visible {
+  transform: none;
+}
+
+.scroll-reveal--slide-left {
+  transform: translateX(1.5rem);
+}
+
+.scroll-reveal--slide-left.is-visible {
+  transform: translateX(0);
+}
+
+.scroll-reveal--slide-right {
+  transform: translateX(-1.5rem);
+}
+
+.scroll-reveal--slide-right.is-visible {
+  transform: translateX(0);
+}
+
+.scroll-reveal--scale {
+  transform: scale(0.97);
+}
+
+.scroll-reveal--scale.is-visible {
+  transform: scale(1);
+}
+
+.scroll-reveal-delay-1 {
+  transition-delay: 0.08s;
+}
+
+.scroll-reveal-delay-2 {
+  transition-delay: 0.16s;
+}
+
+.scroll-reveal-delay-3 {
+  transition-delay: 0.24s;
+}
+
+.scroll-reveal-delay-4 {
+  transition-delay: 0.32s;
+}
+
+.scroll-reveal-stagger > .scroll-reveal:nth-child(1) {
+  transition-delay: 0s;
+}
+
+.scroll-reveal-stagger > .scroll-reveal:nth-child(2) {
+  transition-delay: 0.08s;
+}
+
+.scroll-reveal-stagger > .scroll-reveal:nth-child(3) {
+  transition-delay: 0.16s;
+}
+
+.scroll-reveal-stagger > .scroll-reveal:nth-child(4) {
+  transition-delay: 0.24s;
+}
+
+.scroll-reveal-stagger > .scroll-reveal:nth-child(5) {
+  transition-delay: 0.32s;
+}
+
+.scroll-reveal-stagger > .scroll-reveal:nth-child(6) {
+  transition-delay: 0.4s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .scroll-reveal,
+  .scroll-reveal--fade,
+  .scroll-reveal--slide-left,
+  .scroll-reveal--slide-right,
+  .scroll-reveal--scale {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Sticky nav bar — dark bar only (white top strip scrolls away) */
+.site-nav-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  transition:
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    margin 0.35s ease;
+}
+
+.site-nav-bar--scrolled {
+  box-shadow: 0 4px 24px color-mix(in srgb, var(--color-surface-dark, #1c1c1e) 28%, transparent);
+}
+
+.site-nav-bar--scrolled .site-nav-bar__main {
+  padding-top: 0.875rem;
+  padding-bottom: 0.875rem;
+}
+
+.site-nav-bar__main {
+  transition: padding 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-nav-bar,
+  .site-nav-bar__main {
+    transition: none;
+  }
+}
+
+/* Legacy — full-header sticky (prefer .site-nav-bar for overlap layouts) */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  width: 100%;
+  transition:
+    padding 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease,
+    background-color 0.35s ease,
+    backdrop-filter 0.35s ease;
+}
+
+.site-header--scrolled {
+  box-shadow: 0 1px 0 var(--color-border, #e8e2d8);
+  background-color: color-mix(in srgb, var(--color-page, #ffffff) 92%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.site-header__inner {
+  transition: min-height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.site-header--scrolled .site-header__inner {
+  min-height: 3.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .site-header__inner {
+    transition: none;
+  }
+}

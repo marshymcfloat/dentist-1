@@ -1,0 +1,139 @@
+---
+description: Project overview, stack, and full directory layout for frontend-base and child sites
+alwaysApply: true
+---
+
+# frontend-base
+
+**What this is:** A reusable starter for static marketing / brochure sites. Single-page by default; the layout below scales to multi-page apps, forms, and optional admin. Canonical repo: `git@github.com:Anhelmz/frontend-base.git`. Sites cloned from here should keep the same folders and tooling; change branding, copy, and which folders you populate—not the contract.
+
+**Commands:** `make install` · `make dev` (Vite + HMR, http://localhost:3000) · `make build` (minified JS/CSS → `dist/`) · `make preview`
+
+**Design:** Follow `design-craft.mdc` (maintained in this repo) and fill in `design-direction.mdc` (per-site identity). Vue conventions in `vue-marketing-sites.mdc`. Define tokens in `src/style.css` first, then build sections one at a time.
+
+---
+
+## Stack
+
+| Layer | Choice | Notes |
+|-------|--------|--------|
+| Runtime | **Node 24.x** | Pin in `.nvmrc`; match `package.json` `engines` |
+| UI | **Vue 3** | Single-file components (`.vue`); Options or Composition API—**match existing files** in the repo |
+| Build | **Vite 6** | Dev server, HMR, production bundle; keep `minify` + `cssMinify` in `vite.config.js` |
+| CSS | **Tailwind CSS v4** | `@tailwindcss/vite` plugin; entry is `src/style.css` with `@import "tailwindcss"` |
+| Deploy | **GitHub Actions → Bunny** | Static `dist/`; see `.github/workflows/deploy-bunny.yml` |
+
+### Vue conventions
+
+- **Entry:** `src/main.js` creates the app, imports `style.css`, mounts `#app` from `index.html`.
+- **Root UI:** `src/App.vue` — page shell or, with a router, a layout wrapper around `<router-view />`.
+- **One concern per `.vue` file:** `template` + `script` + optional scoped `style`. Prefer Tailwind classes in `template`; use scoped CSS only for what Tailwind cannot express cleanly.
+- **State:** Local `data` / `ref` in components first; extract `src/composables/` when logic is shared across views.
+- **Router:** `vue-router` with `src/router/index.js` — marketing routes under `MarketingShell`. `/admin` and `/login` redirect to **admin.anhelm.com** via `src/utils/centralAdminRedirect.js` (no per-site admin UI).
+
+### Tailwind conventions
+
+- **Design tokens** live in `src/style.css` inside `@theme` (e.g. `--color-brand`). Reference them as utilities: `bg-brand`, `text-brand`.
+- **Global rules only in `style.css`:** resets, `html`/`body`, focus rings, font stacks—not per-component layout.
+- **Prefer utilities** in components over custom CSS. Avoid `@apply` unless repeating a long class list in many places.
+- **Do not** add a second CSS framework or duplicate token colors as raw hex in every component.
+
+### Environment
+
+- Browser config: **`VITE_*` only**, baked at build time. Document in `.env.example`; never commit `.env`.
+
+---
+
+## Directory layout (full site)
+
+Use the **minimal** set at first; add folders as the product grows.
+
+```
+frontend-base/
+├── .cursor/rules/          # AI + team conventions (this file)
+├── .github/workflows/      # CI / deploy
+├── public/                 # Static files copied as-is to dist/ (see Images)
+├── src/
+│   ├── assets/             # Files imported from JS/Vue (bundled + hashed)
+│   ├── components/         # Reusable Vue SFCs (see Components)
+│   ├── composables/        # Shared useXxx() logic (optional)
+│   ├── layouts/            # Route shells: nav + footer + <router-view /> (with router)
+│   ├── pages/              # One file per route/view (with router)
+│   ├── api/                # HTTP clients, API helpers (optional)
+│   ├── utils/              # Pure JS helpers, formatters (optional)
+│   ├── router.js           # Route definitions (optional)
+│   ├── App.vue             # Root component
+│   ├── main.js             # App entry
+│   └── style.css           # Tailwind + global CSS + @theme
+├── index.html              # HTML shell, <title>, meta, #app
+├── vite.config.js
+├── package.json
+├── Makefile
+└── .nvmrc
+```
+
+### Growth path
+
+1. **Starter (this repo):** `App.vue` + empty `src/components/`.
+2. **Sectioned landing:** `src/components/sections/` (Hero, About, Contact) composed in `App.vue`.
+3. **Multi-page:** add `vue-router`, `src/pages/*`, `src/layouts/DefaultLayout.vue`, `src/router.js`.
+4. **Forms / API:** add `src/api/`, env keys in `.env.example`, form components under `components/` or `components/forms/`.
+5. **Operator admin:** merchants use the central console at **admin.anhelm.com**. This template redirects `/admin` and `/login` there — do not add `@anhelmz/dashboard-ui` or per-site admin pages.
+
+---
+
+## Where images go
+
+| Location | Use when | How to reference |
+|----------|----------|------------------|
+| **`public/`** | Favicon, `robots.txt`, large photos, Open Graph images, anything that must keep a **fixed URL** (`/images/hero.jpg`) | `src="/images/hero.jpg"` or `url('/images/hero.jpg')` in CSS |
+| **`public/images/`** | Marketing photography, full-bleed backgrounds, downloadable files | Same as above; organize by topic: `public/images/team/`, `public/images/sites/` |
+| **`src/assets/`** | Logos, icons, small images **imported** in components; when you want Vite to hash filenames for cache busting | `import logo from '@/assets/logo.svg'` then `:src="logo"` (configure `@` alias in `vite.config.js` if used) |
+
+**Rules**
+
+- Prefer **`public/images/`** for large JPEG/PNG/WebP that do not need import-time optimization.
+- Prefer **`src/assets/`** for SVG logos and images tied to a specific component build.
+- Use modern formats (WebP/AVIF) when you control exports; keep sensible filenames (`team-jane-doe.webp`, not `IMG_4832.jpg`).
+- Do not put secrets or user uploads in `public/`—only committed static assets.
+
+---
+
+## Where components go
+
+All reusable UI lives under **`src/components/`**. One component per file, PascalCase filename matching the component name (`SiteNav.vue` → `SiteNav`).
+
+| Subfolder | Purpose | Examples |
+|-----------|---------|----------|
+| **`components/ui/`** | Small, generic, reusable primitives | `BaseButton.vue`, `BaseModal.vue`, `FormField.vue` |
+| **`components/layout/`** | Site chrome used across pages | `SiteNav.vue`, `Footer.vue`, `PageHero.vue` |
+| **`components/sections/`** | Large marketing blocks for a page | `HeroSection.vue`, `PricingSection.vue`, `ContactSection.vue` |
+| **`components/forms/`** | Form-specific UI | `ContactForm.vue`, `NewsletterSignup.vue` |
+
+**Rules**
+
+- **Pages** (`src/pages/`) compose sections and layout; they should stay thin—no 400-line page files.
+- **Extract** a section when it is reused or when `App.vue` / a page exceeds ~150 lines.
+- **Props down, events up** between parent pages and sections/forms.
+- Do not import operator-admin components into public marketing pages (keeps marketing bundle small).
+
+---
+
+## Other folders (when needed)
+
+| Path | Purpose |
+|------|---------|
+| `src/layouts/` | Wrappers with shared nav/footer; used as router layout components |
+| `src/pages/` | Route-level views; one default export component per route |
+| `src/composables/` | `useMediaQuery.js`, `useScrollSpy.js`—no DOM in utils |
+| `src/api/` | `apiClient.js`, resource modules (`contact.js`); use env-based base URLs |
+| `src/utils/` | Pure functions: `formatPhone.js`, validators with no Vue imports |
+
+---
+
+## Do not
+
+- Add README / `.env.example` notes for one-off debugging (see `qa-and-bugs` rule).
+- Commit `.env` or production API keys.
+- Fork article editor or login into a site repo — use **admin.anhelm.com** instead.
+- Leave unused marketing/API code in the base template after cloning.
