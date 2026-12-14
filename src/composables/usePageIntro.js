@@ -1,13 +1,13 @@
 import { onBeforeUnmount, onMounted } from 'vue'
 import gsap from 'gsap'
 
-const sessionKey = 'morrowline-intro'
 const revealRatio = .2
-let visited = false
+const visited = new Set()
 
-function shouldPlayIntro(reloaded) {
-  if (visited) return false
-  visited = true
+function shouldPlayIntro(page, reloaded) {
+  if (visited.has(page)) return false
+  visited.add(page)
+  const sessionKey = page === 'home' ? 'morrowline-intro' : 'morrowline-intro-' + page
   try {
     if (!reloaded && sessionStorage.getItem(sessionKey)) return false
     sessionStorage.setItem(sessionKey, '1')
@@ -17,7 +17,7 @@ function shouldPlayIntro(reloaded) {
   return true
 }
 
-function landingTimeline(compact) {
+function landingTimeline(compact, page) {
   const photo = compact
     ? { opacity: .55, duration: .95 }
     : { opacity: .55, scale: 1.055, duration: 1.35, ease: 'power2.out' }
@@ -27,10 +27,17 @@ function landingTimeline(compact) {
     defaults: { duration: .65, ease: 'power3.out', lazy: false }
   })
 
-  timeline.from('.hero__photo img', photo, 0)
+  timeline.from('[data-intro-photo]', photo, 0)
   // Keep the navbar's scroll transform independent of its entrance.
   if (compact) timeline.from('.site-navbar', { opacity: 0 }, .04)
   else timeline.from('.site-navbar__inner > *', { y: -12, opacity: 0, stagger: .06 }, .04)
+
+  if (page !== 'home') {
+    return timeline
+      .from('.care-header__crumbs', { opacity: 0, y: 10 }, .1)
+      .from('.care-header h1', { opacity: 0, y: compact ? 14 : 23, duration: .74 }, .16)
+      .from('.care-header__copy, .care-header__actions', { opacity: 0, y: 14, stagger: .075 }, .25)
+  }
 
   return timeline
     .from('.hero__location', { y: 12, opacity: 0 }, .14)
@@ -42,7 +49,7 @@ function landingTimeline(compact) {
     }, .38)
 }
 
-export function usePageIntro() {
+export function usePageIntro(pageName = 'home') {
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
   let context
   let observer
@@ -83,18 +90,18 @@ export function usePageIntro() {
   onMounted(() => {
     // Navigation Timing reports both regular and cache-bypassing refreshes as reloads.
     const reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload'
-    if (!shouldPlayIntro(reloaded) || motion.matches) return
+    if (!shouldPlayIntro(pageName, reloaded) || motion.matches) return
 
     const page = document.getElementById('app')
     const compact = window.matchMedia('(max-width: 47.99rem)')
     motion.addEventListener('change', dispose, { once: true })
     context = gsap.context(self => {
-      if ((reloaded || !window.scrollY) && (!location.hash || location.hash === '#home')) {
-        landing = landingTimeline(compact.matches).eventCallback('onComplete', finishLanding)
+      if (!location.hash || location.hash === '#home') {
+        landing = landingTimeline(compact.matches, pageName).eventCallback('onComplete', finishLanding)
         // Give the photo and type a chance to settle, with a cap for slow connections.
         frame = requestAnimationFrame(() => {
           fallback = setTimeout(playLanding, 400)
-          const photo = page.querySelector('.hero__photo img')
+          const photo = page.querySelector('[data-intro-photo]')
           Promise.allSettled([document.fonts.ready, photo?.decode()]).then(playLanding)
         })
         document.addEventListener('focusin', finishLanding, { once: true })

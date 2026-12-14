@@ -31,14 +31,13 @@
         </address>
       </div>
 
-      <ConsultForm :days="status.bookingDays" data-reveal />
+      <slot />
     </div>
   </section>
 </template>
 
 <script setup>
 import { practice } from '../../dentalContent.js'
-import ConsultForm from '../forms/ConsultForm.vue'
 import PracticeStatus from '../PracticeStatus.vue'
 import SiteIcon from '../SiteIcon.vue'
 

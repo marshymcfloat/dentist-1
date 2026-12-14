@@ -1,14 +1,10 @@
 <template>
-  <a class="dental-brand" :href="href" aria-label="Morrowline Dental home">
+  <RouterLink class="dental-brand" to="/" aria-label="Morrowline Dental home">
     <span class="dental-brand__wordmark" aria-hidden="true">
       <img src="/images/morrowline-wordmark.png" width="1200" height="169" alt="" />
     </span>
-  </a>
+  </RouterLink>
 </template>
-
-<script setup>
-defineProps({ href: { type: String, default: '#' } })
-</script>
 
 <style scoped>
 .dental-brand {

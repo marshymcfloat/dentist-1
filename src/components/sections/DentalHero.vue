@@ -1,6 +1,6 @@
 <template>
   <section id="home" class="hero on-brand" aria-labelledby="hero-title" tabindex="-1">
-    <picture class="hero__photo" aria-hidden="true">
+    <picture class="hero__photo photo-edge" aria-hidden="true">
       <source
         media="(max-width: 47.99rem) and (orientation: portrait)"
         srcset="/images/morrowline-hero-consultation-mobile.jpg"
@@ -8,6 +8,7 @@
         height="1672"
       />
       <img
+        data-intro-photo
         src="/images/morrowline-hero-consultation.jpg"
         width="1774"
         height="887"
@@ -27,8 +28,8 @@
       <div class="hero__aside">
         <p class="section-copy">Everyday dentistry and cosmetic care<span class="hero__copy-detail">, with time to talk through your options before you decide</span>.</p>
         <div class="hero__actions">
-          <a href="#visit" class="button button--accent">Book a first visit <SiteIcon name="arrow-up-right" /></a>
-          <a href="#fees" class="button button--outline">Explore fees</a>
+          <RouterLink to="/book?treatment=consultation" class="button button--accent">Book a first visit <SiteIcon name="arrow-up-right" /></RouterLink>
+          <RouterLink to="/fees" class="button button--outline">Explore fees</RouterLink>
         </div>
       </div>
     </div>
@@ -47,35 +48,6 @@ import SiteIcon from '../SiteIcon.vue'
   display: grid;
   height: 98dvh;
   isolation: isolate;
-}
-
-.hero__photo {
-  --hero-bottom-radius: clamp(1.25rem, 3vw, 3rem);
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  overflow: hidden;
-  border-radius: 0 0 var(--hero-bottom-radius) var(--hero-bottom-radius);
-  background: var(--brand-deep);
-}
-
-@supports (clip-path: shape(from 0 0, curve to 10px 10px with 0 8px from start / 8px 0 from end, close)) {
-  .hero__photo {
-    --hero-bottom-radius: clamp(2rem, 5vw, 5rem);
-    --hero-corner-tangent: calc(var(--hero-bottom-radius) * .91);
-    border-radius: 0;
-    clip-path: shape(
-      from 0 0,
-      hline to 100%,
-      vline to calc(100% - var(--hero-bottom-radius)),
-      curve to calc(100% - var(--hero-bottom-radius)) 100% with
-        0 var(--hero-corner-tangent) from start / var(--hero-corner-tangent) 0 from end,
-      hline to var(--hero-bottom-radius),
-      curve to 0 calc(100% - var(--hero-bottom-radius)) with
-        calc(-1 * var(--hero-corner-tangent)) 0 from start / 0 var(--hero-corner-tangent) from end,
-      close
-    );
-  }
 }
 
 .hero__photo img {

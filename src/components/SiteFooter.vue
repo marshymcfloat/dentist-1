@@ -3,13 +3,16 @@
     <div class="site-footer__content">
       <div class="site-footer__grid">
         <div class="site-footer__intro" data-reveal>
-          <p>Independent dental care <span>in {{ practice.neighborhood }}.</span></p>
-          <a href="#" class="button button--accent">Book a visit <SiteIcon name="arrow-up-right" /></a>
+          <p class="site-footer__tagline">Independent dental care <span>in {{ practice.neighborhood }}.</span></p>
+          <RouterLink v-if="isHome" to="/book" class="button button--accent">Book a visit <SiteIcon name="arrow-up-right" /></RouterLink>
+          <PracticeStatus v-else :status="status" />
         </div>
 
         <nav v-for="group in linkGroups" :key="group.title" :aria-label="group.title" class="site-footer__links" data-reveal>
           <p>{{ group.title }}</p>
-          <a v-for="link in group.links" :key="link.id" :href="link.href">{{ link.label }}</a>
+          <RouterLink v-for="link in group.links" :key="link.id" v-slot="{ navigate }" :to="link.href" custom>
+            <a :href="link.href" @click="navigate">{{ link.label }}</a>
+          </RouterLink>
         </nav>
         <address class="site-footer__links site-footer__contact" data-reveal>
           <p>Get in touch</p>
@@ -34,23 +37,33 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import DentalBrand from './DentalBrand.vue'
+import PracticeStatus from './PracticeStatus.vue'
 import SiteIcon from './SiteIcon.vue'
-import { navigation, practice } from '../dentalContent.js'
+import { practice } from '../dentalContent.js'
 
+const props = defineProps({
+  links: { type: Array, required: true },
+  status: { type: Object, required: true }
+})
+const route = useRoute()
+const isHome = computed(() => route.name === 'home')
 const year = new Date().getFullYear()
-const linkGroups = [
-  { title: 'Explore', links: navigation.filter(link => link.id !== 'questions') },
+const planLinks = ['first-visit', 'contact', 'questions']
+const linkGroups = computed(() => [
+  { title: 'Explore', links: props.links.filter(link => !planLinks.includes(link.id)) },
   {
     title: 'Plan a visit',
     links: [
-      { id: 'first-visit', label: 'Your first visit', href: '#' },
-      { id: 'care-urgent', label: 'Urgent care', href: '#' },
-      { id: 'visit', label: 'Hours & location', href: '#' },
-      ...navigation.filter(link => link.id === 'questions')
+      { id: 'first-visit', label: 'Your first visit', href: '/first-visit' },
+      { id: 'care-urgent', label: 'Urgent care', href: '/treatments/urgent-dental-care' },
+      { id: 'contact', label: 'Hours & location', href: '/contact' },
+      ...props.links.filter(link => link.id === 'questions')
     ]
   }
-]
+])
 </script>
 
 <style scoped>
@@ -84,7 +97,7 @@ const linkGroups = [
   gap: 1.35rem;
 }
 
-.site-footer__intro p {
+.site-footer__tagline {
   font-size: clamp(1.5rem, 4.5cqw, 2rem);
   letter-spacing: -.04em;
   line-height: 1.12;
@@ -197,7 +210,7 @@ const linkGroups = [
     gap: 1.125rem;
   }
 
-  .site-footer__intro p {
+  .site-footer__tagline {
     font-size: clamp(1.375rem, 7.4cqw, 2rem);
   }
 
@@ -290,7 +303,7 @@ const linkGroups = [
     gap: 1.75rem;
   }
 
-  .site-footer__intro p {
+  .site-footer__tagline {
     font-size: clamp(1.5rem, 2.8cqw, 2.25rem);
   }
 }

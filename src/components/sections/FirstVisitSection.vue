@@ -3,22 +3,29 @@
     <div class="wide-panel first-visit__panel on-light">
       <header class="section-heading" data-reveal>
         <div>
-          <p class="eyebrow">Your first visit</p>
-          <h2 id="first-visit-title" class="display">An hour to make <br /><em>a plan.</em></h2>
+          <p class="eyebrow">{{ eyebrow }}</p>
+          <h2 id="first-visit-title" class="display">
+            <slot name="title">An hour to make <br /><em>a plan.</em></slot>
+          </h2>
         </div>
         <div class="first-visit__intro">
           <p class="section-copy">
-            Your {{ formatFee(practice.consultFee) }} consultation covers the conversation, exam, and a written plan you can take home.
+            <slot>Your {{ formatFee(practice.consultFee) }} consultation covers the conversation, exam, and a written plan you can take home.</slot>
           </p>
-          <a href="#visit" class="button button--primary">Request a consultation <SiteIcon name="arrow-up-right" /></a>
+          <RouterLink to="/book?treatment=consultation" class="button button--primary">
+            Request a consultation <SiteIcon name="arrow-up-right" />
+          </RouterLink>
+          <RouterLink v-if="$route.name !== 'first-visit'" class="first-visit__more" to="/first-visit">
+            First visit guide <SiteIcon name="arrow-right" />
+          </RouterLink>
         </div>
       </header>
 
       <ol class="first-visit__steps">
-        <li v-for="(step, index) in steps" :key="step.title" data-reveal>
+        <li v-for="(step, index) in items ?? steps" :key="step.title" data-reveal>
           <span class="first-visit__number">{{ (index + 1).toString().padStart(2, '0') }}</span>
           <h3>{{ step.title }}</h3>
-          <span class="first-visit__duration"><SiteIcon name="clock" />{{ step.duration }}</span>
+          <span v-if="step.duration" class="first-visit__duration"><SiteIcon name="clock" />{{ step.duration }}</span>
           <p>{{ step.copy }}</p>
         </li>
       </ol>
@@ -29,6 +36,11 @@
 <script setup>
 import { formatFee, practice } from '../../dentalContent.js'
 import SiteIcon from '../SiteIcon.vue'
+
+defineProps({
+  eyebrow: { type: String, default: 'Your first visit' },
+  items: Array
+})
 
 const steps = [
   { title: 'Talk it through', duration: '15 min', copy: 'Tell us what you’d like help with and how past visits have felt. We’ll ask what would make today easier.' },
@@ -82,6 +94,21 @@ const steps = [
   gap: 1rem;
 }
 
+.first-visit__more {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  width: fit-content;
+  min-height: 2.75rem;
+  margin-top: -.65rem;
+  color: var(--accent);
+}
+
+.first-visit__more:hover {
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+
 .first-visit__steps {
   --step-size: 2rem;
   display: grid;
@@ -104,6 +131,10 @@ const steps = [
 .first-visit__steps h3 {
   grid-area: title;
   letter-spacing: -.035em;
+}
+
+.first-visit__steps li:not(:has(.first-visit__duration)) h3 {
+  grid-column-end: -1;
 }
 
 .first-visit__duration {

@@ -275,6 +275,35 @@ strong {
   border-color: currentColor;
 }
 
+.photo-edge {
+  --hero-bottom-radius: clamp(1.25rem, 3vw, 3rem);
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0 0 var(--hero-bottom-radius) var(--hero-bottom-radius);
+  background: var(--brand-deep);
+}
+
+@supports (clip-path: shape(from 0 0, curve to 10px 10px with 0 8px from start / 8px 0 from end, close)) {
+  .photo-edge {
+    --hero-bottom-radius: clamp(2rem, 5vw, 5rem);
+    --hero-corner-tangent: calc(var(--hero-bottom-radius) * .91);
+    border-radius: 0;
+    clip-path: shape(
+      from 0 0,
+      hline to 100%,
+      vline to calc(100% - var(--hero-bottom-radius)),
+      curve to calc(100% - var(--hero-bottom-radius)) 100% with
+        0 var(--hero-corner-tangent) from start / var(--hero-corner-tangent) 0 from end,
+      hline to var(--hero-bottom-radius),
+      curve to 0 calc(100% - var(--hero-bottom-radius)) with
+        calc(-1 * var(--hero-corner-tangent)) 0 from start / 0 var(--hero-corner-tangent) from end,
+      close
+    );
+  }
+}
+
 .media-placeholder {
   background: var(--placeholder-color, var(--placeholder-mist));
 }

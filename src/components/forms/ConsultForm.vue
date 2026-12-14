@@ -2,14 +2,20 @@
   <div class="consult-card">
     <div v-if="summary" class="consult-card__confirmation">
       <span class="icon-button" aria-hidden="true"><SiteIcon name="check" /></span>
-      <h3 ref="confirmation" class="consult-card__title" tabindex="-1">Demo request complete.</h3>
+      <component :is="headingTag" ref="confirmation" class="consult-card__title" tabindex="-1">Your request preview.</component>
       <p>{{ summary }}</p>
-      <p>This was a preview. Your details stayed on this page.</p>
+      <dl class="consult-card__review">
+        <div><dt>Name</dt><dd>{{ details.name }}</dd></div>
+        <div><dt>Email</dt><dd>{{ details.email }}</dd></div>
+        <div v-if="details.phone"><dt>Phone</dt><dd>{{ details.phone }}</dd></div>
+        <div v-if="details.notes"><dt>Notes</dt><dd>{{ details.notes }}</dd></div>
+      </dl>
+      <p>This demo keeps your details on this page. No appointment has been booked.</p>
       <button type="button" class="button button--outline" @click="editRequest">Edit request</button>
     </div>
 
     <template v-else>
-      <h3 class="consult-card__title">Request a visit</h3>
+      <component :is="headingTag" class="consult-card__title">Request a visit</component>
       <p class="consult-card__copy">Choose what you’d like to discuss and when you’d prefer to come in.</p>
 
       <form class="consult-form" aria-label="Demo appointment request" @submit.prevent="submit">
@@ -37,6 +43,7 @@
           required
           required-message="Choose a treatment to preview your request."
         />
+        <slot name="estimate" :treatment="details.treatment" />
 
         <fieldset class="consult-form__preferences">
           <legend>Preferred day <span>(optional)</span></legend>
@@ -89,14 +96,22 @@ import SiteIcon from '../SiteIcon.vue'
 import FormField from './FormField.vue'
 import FormSelect from './FormSelect.vue'
 
-const props = defineProps({ days: { type: Array, required: true } })
+const props = defineProps({
+  days: { type: Array, required: true },
+  headingTag: { type: String, default: 'h3' },
+  initialTreatment: { type: String, default: '' },
+  preferredClinician: String
+})
 
 const treatmentOptions = [
   { value: 'First consultation', label: 'First consultation', icon: 'stethoscope' },
   ...treatments.map(({ title, icon }) => ({ value: title, label: title, icon })),
   { value: 'Something else', label: 'Something else', icon: 'message' }
 ]
-const details = reactive({ name: '', email: '', phone: '', treatment: '', day: '', time: '', notes: '' })
+const details = reactive({
+  name: '', email: '', phone: '', treatment: props.initialTreatment, day: '', time: '',
+  notes: props.preferredClinician ? 'I’d prefer to see ' + props.preferredClinician + ' if available.' : ''
+})
 const summary = ref('')
 const confirmation = ref(null)
 const nameInput = ref(null)
@@ -234,6 +249,23 @@ async function editRequest() {
 .consult-card__confirmation {
   display: grid;
   gap: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.consult-card__review > div {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: .75rem;
+  padding-block: .7rem;
+  border-top: 1px solid var(--edge);
+}
+
+.consult-card__review dt {
+  color: var(--muted);
+}
+
+.consult-card__review dd {
+  white-space: pre-wrap;
 }
 
 .consult-card__confirmation .icon-button {

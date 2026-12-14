@@ -4,7 +4,9 @@
     <nav ref="navbarContent" class="container site-navbar__inner" aria-label="Primary navigation">
       <DentalBrand />
       <div class="site-navbar__links">
-        <a v-for="link in navigation" :key="link.id" :href="link.href">{{ link.label }}</a>
+        <RouterLink v-for="link in links" :key="link.id" v-slot="{ navigate }" :to="link.href" custom>
+          <a :href="link.href" :aria-current="currentLink(link)" @click="navigate">{{ link.label }}</a>
+        </RouterLink>
       </div>
       <div class="site-navbar__actions">
         <a class="site-navbar__phone" :href="practice.phoneHref">{{ practice.phone }}</a>
@@ -17,7 +19,7 @@
         >
           <SiteIcon :name="dark ? 'sun' : 'moon'" />
         </button>
-        <a class="button button--primary site-navbar__book" href="#">
+        <a class="button button--primary site-navbar__book" :href="bookingHref" :aria-current="route.name === 'book' ? 'page' : undefined" @click="followLink($event, bookingHref)">
           Book a visit <SiteIcon name="arrow-up-right" />
         </a>
         <button
@@ -54,10 +56,10 @@
           </button>
         </div>
         <nav class="nav-sheet__links" aria-label="Mobile navigation">
-          <a v-for="link in navigation" :key="link.id" :href="link.href" @click="closeMenu">
+          <a v-for="link in links" :key="link.id" :href="link.href" :aria-current="currentLink(link)" @click="followLink($event, link.href)">
             {{ link.label }} <SiteIcon name="arrow-up-right" />
           </a>
-          <a href="#" class="nav-sheet__book" @click="closeMenu">
+          <a :href="bookingHref" class="nav-sheet__book" :aria-current="route.name === 'book' ? 'page' : undefined" @click="followLink($event, bookingHref)">
             Book a visit <SiteIcon name="arrow-up-right" />
           </a>
         </nav>
@@ -72,14 +74,17 @@
 
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import gsap from 'gsap'
 import DentalBrand from './DentalBrand.vue'
 import SiteIcon from './SiteIcon.vue'
-import { navigation, practice } from '../dentalContent.js'
+import { practice } from '../dentalContent.js'
 import { useLockScroll } from '../composables/useLockScroll.ts'
 
-defineProps({ dark: Boolean })
+defineProps({ dark: Boolean, links: { type: Array, required: true }, bookingHref: { type: String, default: '#' } })
 defineEmits(['toggle-theme'])
+const route = useRoute()
+const router = useRouter()
 
 const open = ref(false)
 const menuButton = ref(null)
@@ -92,6 +97,22 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 let animation
 let navbarTransition
 let scrolled
+let afterClose
+
+function currentLink(link) {
+  if (route.name === link.id) return 'page'
+  if (route.meta.treatment && link.id === 'treatments') return 'location'
+}
+
+function followLink(event, href) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  const navigate = () => router.push(href)
+  if (!open.value) return navigate()
+  // Route changes scroll the page, so wait for the sheet to release its scroll lock.
+  afterClose = navigate
+  closeMenu()
+}
 
 function openMenu() {
   lockScroll()
@@ -127,7 +148,10 @@ function leaveMenu(sheet, done) {
 
 function finishClosing() {
   unlockScroll()
+  const navigate = afterClose
+  afterClose = undefined
   if (!desktop.matches) menuButton.value?.focus({ preventScroll: true })
+  navigate?.()
 }
 
 function handleKeydown(event) {
@@ -256,6 +280,10 @@ onBeforeUnmount(() => {
     drop-shadow(0 0 4px color-mix(in srgb, var(--brand-deep) 75%, transparent));
 }
 
+.site-navbar:not([data-filled]) .icon-button {
+  filter: drop-shadow(0 1px 2px var(--brand-deep));
+}
+
 .site-navbar .icon-button:not(:hover) {
   border-color: var(--navbar-control-border);
 }
@@ -324,6 +352,11 @@ onBeforeUnmount(() => {
   align-items: center;
 }
 
+.site-navbar__links a[aria-current], .nav-sheet__links a[aria-current] {
+  text-decoration: underline;
+  text-underline-offset: .35em;
+}
+
 @media (max-width: 22rem) {
   .site-navbar__actions {
     gap: .25rem;
@@ -335,16 +368,24 @@ onBeforeUnmount(() => {
 }
 
 @media (min-width: 60rem) {
+  .site-navbar__inner {
+    gap: 1.5rem;
+  }
+
   .site-navbar__links {
     display: flex;
+    flex-shrink: 0;
     align-items: center;
-    gap: clamp(.8rem, 1.65vw, 1.65rem);
+    gap: clamp(.75rem, calc(4vw - 1.8rem), 1.6rem);
+    white-space: nowrap;
   }
 
   .site-navbar__links a {
     display: flex;
+    min-width: 2.75rem;
     min-height: 2.75rem;
     align-items: center;
+    justify-content: center;
     font-size: .875rem;
   }
 
@@ -367,7 +408,7 @@ onBeforeUnmount(() => {
   }
 }
 
-@media (min-width: 69rem) {
+@media (min-width: 78rem) {
   .site-navbar__phone {
     display: flex;
     min-height: 2.75rem;

@@ -11,21 +11,23 @@
 
       <ul class="team-grid">
         <li v-for="person in team" :key="person.name" data-reveal>
-          <div class="team-grid__frame media-placeholder">
-            <img
-              class="team-grid__photo"
-              :src="person.image"
-              alt=""
-              width="800"
-              height="1000"
-              loading="lazy"
-              decoding="async"
-            />
-            <p>{{ person.focus }}</p>
-          </div>
-          <h3>{{ person.name }}</h3>
-          <p>{{ person.role }}</p>
-          <p>{{ person.credentials }}</p>
+          <RouterLink class="team-grid__link" :to="'/team#' + person.id" :aria-label="'View profile for ' + person.name">
+            <div class="team-grid__frame media-placeholder">
+              <img
+                class="team-grid__photo"
+                :src="person.image"
+                alt=""
+                width="800"
+                height="1000"
+                loading="lazy"
+                decoding="async"
+              />
+              <p>{{ person.focus }}</p>
+            </div>
+            <h3>{{ person.name }} <SiteIcon name="arrow-up-right" /></h3>
+            <p>{{ person.role }}</p>
+            <p>{{ person.credentials }}</p>
+          </RouterLink>
         </li>
       </ul>
     </div>
@@ -65,38 +67,8 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import gsap from 'gsap'
+import { team } from '../../dentalContent.js'
 import SiteIcon from '../SiteIcon.vue'
-
-const team = [
-  {
-    name: 'Dr. Nina Moreno',
-    image: '/images/team/nina-moreno.jpg',
-    role: 'General & cosmetic dentist',
-    focus: 'First visits and smile planning',
-    credentials: 'DDS'
-  },
-  {
-    name: 'Dr. Elias Park',
-    image: '/images/team/elias-park.jpg',
-    role: 'Restorative dentist',
-    focus: 'Implants and tooth repair',
-    credentials: 'DMD'
-  },
-  {
-    name: 'Dr. Amara Ellison',
-    image: '/images/team/amara-ellison.jpg',
-    role: 'Orthodontist',
-    focus: 'Clear aligners for teens and adults',
-    credentials: 'DDS, MS'
-  },
-  {
-    name: 'Rowan Bell',
-    image: '/images/team/rowan-bell.jpg',
-    role: 'Dental hygienist',
-    focus: 'Preventive care and gentle cleanings',
-    credentials: 'RDH'
-  }
-]
 
 const stories = [
   { name: 'Jamie R.', visit: 'First consultation', quote: 'It had been a long time since my last exam. Nina explained what she was looking at without making me feel behind. I asked for a pause partway through, and we picked up again when I was ready.' },
@@ -180,14 +152,33 @@ onBeforeUnmount(() => hoverMotion.revert())
   }
 }
 
+.team-grid__link {
+  display: block;
+  border-radius: .85rem;
+}
+
+.team-grid__link:hover h3, .team-grid__link:focus-visible h3 {
+  color: var(--accent);
+}
+
 .team-grid h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem;
   margin-block-end: .35rem;
   font-size: clamp(1.125rem, 1.6vw, 1.375rem);
   letter-spacing: -.03em;
   line-height: 1.1;
 }
 
-.team-grid li > p {
+.team-grid h3 .site-icon {
+  color: var(--accent);
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.team-grid__link > p {
   color: var(--muted);
   font-size: .875rem;
 }

@@ -11,7 +11,7 @@
 
       <ul class="featured" aria-label="Featured treatments">
         <li v-for="treatment in featured" :key="treatment.id" data-reveal>
-          <a class="featured-card" :href="'#care-' + treatment.id">
+          <RouterLink class="featured-card" :to="'/treatments/' + treatment.slug">
             <div class="featured-card__image media-placeholder" aria-hidden="true">
               <img
                 v-if="treatment.image"
@@ -33,7 +33,7 @@
               </p>
               <span class="featured-card__arrow" aria-hidden="true"><SiteIcon name="arrow-up-right" /></span>
             </div>
-          </a>
+          </RouterLink>
         </li>
       </ul>
 
@@ -43,22 +43,17 @@
           <p>Starting fees and typical appointment times.</p>
         </header>
         <ul ref="rows" aria-labelledby="all-treatments-title" role="list">
-          <li
-            v-for="treatment in treatments"
-            :id="'care-' + treatment.id"
-            :key="treatment.id"
-            class="treatment-row"
-            data-reveal
-            tabindex="-1"
-          >
-            <span class="treatment-row__highlight" aria-hidden="true"></span>
-            <span class="treatment-row__icon" aria-hidden="true"><SiteIcon :name="treatment.icon" /></span>
-            <h4>{{ treatment.title }}</h4>
-            <p class="treatment-row__description">{{ treatment.description }}</p>
-            <p class="treatment-row__meta">
-              <strong>From {{ formatFee(treatment.fee[0]) }}</strong>
-              <span class="treatment-row__duration"><SiteIcon name="clock" />{{ treatment.duration }}</span>
-            </p>
+          <li v-for="treatment in treatments" :key="treatment.id" data-reveal>
+            <RouterLink :id="'care-' + treatment.id" class="treatment-row" :to="'/treatments/' + treatment.slug">
+              <span class="treatment-row__highlight" aria-hidden="true"></span>
+              <span class="treatment-row__icon" aria-hidden="true"><SiteIcon :name="treatment.icon" /></span>
+              <h4>{{ treatment.title }}</h4>
+              <p class="treatment-row__description">{{ treatment.description }}</p>
+              <p class="treatment-row__meta">
+                <strong>From {{ formatFee(treatment.fee[0]) }}</strong>
+                <span class="treatment-row__duration"><SiteIcon name="clock" />{{ treatment.duration }}</span>
+              </p>
+            </RouterLink>
           </li>
         </ul>
       </div>
@@ -351,6 +346,10 @@ onBeforeUnmount(() => hoverMotion.revert())
   font-weight: 600;
   letter-spacing: -.03em;
   line-height: 1.2;
+}
+
+.treatment-row:is(:hover, :focus-visible) h4 {
+  color: var(--accent);
 }
 
 .treatment-row__description {
